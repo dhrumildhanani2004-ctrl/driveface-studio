@@ -2145,3 +2145,299 @@ body.app-ready .workspace-grid {
     animation: none !important;
   }
 }
+
+/* =========================================================
+   Luxury Minimalist Refinement — Calm, Clean, Editorial SaaS
+   ========================================================= */
+:root {
+  --color-bg: #FAFAFC;
+  --color-bg-elevated: rgba(250, 250, 252, 0.84);
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F3F4F8;
+  --color-surface-hover: #EBEDF5;
+  --color-border: rgba(15, 23, 42, 0.08);
+  --color-border-strong: rgba(15, 23, 42, 0.14);
+  --color-primary: #5B4EF5;
+  --color-primary-hover: #4A3DE0;
+  --color-primary-soft: rgba(91, 78, 245, 0.09);
+  --color-secondary: #7C3AED;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 1px 2px rgba(15, 23, 42, 0.03), 0 10px 30px -14px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 22px 54px -16px rgba(15, 23, 42, 0.18);
+}
+
+[data-theme="dark"] {
+  --color-bg: #0A0A0E;
+  --color-bg-elevated: rgba(10, 10, 14, 0.84);
+  --color-surface: #12121A;
+  --color-surface-muted: #1A1A25;
+  --color-surface-hover: #222230;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
+  --color-primary: #7C70FF;
+  --color-primary-hover: #6B5EF5;
+  --color-primary-soft: rgba(124, 112, 255, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -14px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 26px 64px -18px rgba(0, 0, 0, 0.78);
+}
+
+/* Calm ambient backdrop instead of loud pink/purple wash */
+body {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -18%, rgba(91, 78, 245, 0.08), transparent 65%),
+    var(--color-bg);
+}
+[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -18%, rgba(124, 112, 255, 0.14), transparent 65%),
+    var(--color-bg);
+}
+
+/* Hide technical clutter & promotional filler */
+#aiStatusPill,
+#studioView .hero-badge,
+#studioView .studio-stats-row,
+.steps-bar,
+.features-strip {
+  display: none !important;
+}
+
+/* Crisp Slim Header */
+.header-inner {
+  height: 62px;
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px -4px rgba(91, 78, 245, 0.45);
+}
+.brand-text {
+  font-size: 1.12rem;
+  letter-spacing: -0.025em;
+}
+.header-nav {
+  border-radius: 999px;
+  padding: 3px;
+}
+.nav-pill {
+  border-radius: 999px;
+  min-height: 34px;
+  padding: 0 15px;
+  font-size: 0.85rem;
+}
+.icon-btn.icon-only {
+  width: 38px;
+  min-height: 38px;
+  border-radius: 10px;
+}
+
+/* Tight, Confident Studio Header */
+.main-shell {
+  max-width: 1080px;
+  padding-top: 28px;
+  padding-bottom: 48px;
+  gap: 18px;
+}
+#studioView .hero {
+  text-align: left;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+#studioView .hero-title {
+  font-size: clamp(1.65rem, 3vw, 2.05rem);
+  letter-spacing: -0.03em;
+  margin-bottom: 4px;
+}
+#studioView .hero-subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  max-width: none;
+  color: var(--color-text-subtle);
+}
+
+/* Clean Minimal Toolbar (no clunky boxed card shadow) */
+.studio-toolbar {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 4px 0 14px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.studio-toolbar .btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-subtle);
+  font-weight: 500;
+  padding: 0 10px;
+  min-height: 36px;
+}
+.studio-toolbar .btn-ghost:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
+/* Elevated Minimal Buttons */
+.btn-primary {
+  background: var(--color-primary);
+  box-shadow: 0 6px 16px -6px rgba(91, 78, 245, 0.5);
+  border-radius: 10px;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  filter: none;
+  box-shadow: 0 8px 20px -6px rgba(91, 78, 245, 0.6);
+}
+.btn-secondary {
+  border-radius: 10px;
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+/* Luxury Client Gallery Cards */
+.clients-grid {
+  grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+  gap: 16px;
+}
+.client-card {
+  padding: 20px;
+  border-radius: 18px;
+  gap: 16px;
+  box-shadow: var(--shadow-md);
+}
+.client-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-lg);
+}
+.client-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+.client-name {
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+}
+.client-subtitle {
+  font-size: 0.82rem;
+  color: var(--color-text-subtle);
+  margin-top: 2px;
+}
+.client-icon-actions .icon-btn.icon-only {
+  width: 32px;
+  min-height: 32px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-subtle);
+}
+.client-icon-actions .icon-btn.icon-only:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  border-color: transparent;
+}
+.client-icon-actions .icon-btn.danger-hover:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.client-actions-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+.client-actions-bar .btn {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 0.84rem;
+  border-radius: 10px;
+}
+.btn-whatsapp-soft {
+  background: rgba(22, 163, 74, 0.1);
+  color: #15803D;
+  border: 1px solid rgba(22, 163, 74, 0.2);
+}
+[data-theme="dark"] .btn-whatsapp-soft {
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ADE80;
+  border-color: rgba(34, 197, 94, 0.25);
+}
+.btn-whatsapp-soft:hover {
+  background: #16A34A;
+  color: #FFFFFF;
+  border-color: #16A34A;
+}
+.btn-preview-icon {
+  width: 38px;
+  padding: 0 !important;
+}
+
+/* Clean Client Portal Hero */
+.client-mode #scannerHeroBadge {
+  display: none !important;
+}
+.client-mode .hero {
+  padding-top: 8px;
+}
+.client-mode .hero-title {
+  font-size: clamp(2rem, 5vw, 2.85rem);
+  letter-spacing: -0.035em;
+}
+.client-mode .gradient-text {
+  background: linear-gradient(135deg, var(--color-text) 20%, var(--color-primary) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.client-mode .hero-subtitle {
+  font-size: 0.98rem;
+  margin-bottom: 14px;
+}
+.client-mode .panel {
+  border-radius: 22px;
+  padding: 26px;
+}
+
+/* Minimal Footer */
+.site-footer {
+  margin-top: auto;
+  padding: 22px 0;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.82rem;
+}
+.developer-credit {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  padding: 5px 12px;
+  font-size: 0.8rem;
+}
+.site-footer .text-btn {
+  color: var(--color-text-subtle);
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+.site-footer .text-btn:hover {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
+/* Keep footer neatly pinned to bottom on short pages */
+body {
+  display: flex;
+  flex-direction: column;
+}
+.main-shell {
+  flex: 1;
+  width: 100%;
+}

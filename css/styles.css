@@ -1346,18 +1346,15 @@ button {
   color: var(--color-text-muted);
   font-size: 0.84rem;
   font-weight: 500;
-  text-decoration: none;
-  transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
 }
-.developer-credit strong {
+.developer-credit a {
   color: var(--color-primary);
   font-weight: 700;
-}
-.developer-credit:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-  color: var(--color-text);
   text-decoration: none;
+  transition: color var(--transition-fast);
+}
+.developer-credit a:hover {
+  text-decoration: underline;
 }
 
 /* Modals */

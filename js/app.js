@@ -5,15 +5,15 @@ import {
   saveSettings,
   getSensitivityLabel,
   formatBytes
-} from "./config.js?v=5";
-import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js?v=5";
+} from "./config.js?v=7";
+import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js?v=7";
 import {
   loadModels,
   blobToScaledCanvas,
   detectAllFacesWithDescriptors,
   cropFaceThumbnail,
   findBestFaceMatch
-} from "./face-engine.js?v=5";
+} from "./face-engine.js?v=7";
 import {
   extractFolderId,
   detectLocalProxy,
@@ -23,7 +23,7 @@ import {
   fetchDriveFullBlob,
   requestGoogleAccessToken,
   fetchGoogleUserEmail
-} from "./drive-client.js?v=5";
+} from "./drive-client.js?v=7";
 import {
   loadClients,
   saveClients,
@@ -40,7 +40,7 @@ import {
   upsertSharedClients,
   updateSharedClient,
   deleteSharedClient
-} from "./studio.js?v=5";
+} from "./studio.js?v=7";
 
 // ---------- Application State ----------
 const state = {
@@ -496,16 +496,16 @@ async function handleSaveClient() {
         markLocalMigrationDone();
       } catch (syncErr) {
         console.warn("Shared sync error:", syncErr);
-        showToast("Server sync me dikkat aayi — local copy save hai.", "warning");
+        showToast("Could not sync to server — saved locally.", "warning");
       }
     }
 
     saveClients(state.clients);
     renderClientsDashboard();
     closeClientModal();
-    showToast(isEdit ? `${finalRecord.name} update ho gaya!` : `${finalRecord.name} add ho gaya — sabhi devices par sync ho gaya!`, "success");
+    showToast(isEdit ? `${finalRecord.name} updated` : `${finalRecord.name} added & synced`, "success");
   } catch (err) {
-    showToast(err.message || "Client save nahi hua.", "error");
+    showToast(err.message || "Could not save gallery.", "error");
   }
 }
 
@@ -585,13 +585,13 @@ async function handleBulkAddSubmit() {
       markLocalMigrationDone();
     } catch (syncErr) {
       console.warn("Bulk sync error:", syncErr);
-      showToast("Server sync me dikkat aayi — local copy save hai.", "warning");
+      showToast("Could not sync to server — saved locally.", "warning");
     }
   }
   saveClients(state.clients);
   renderClientsDashboard();
   closeBulkAddModal();
-  showToast(`${newRecords.length} client Drives add ho gayi — sabhi devices par sync ho gayi!`, "success");
+  showToast(`${newRecords.length} galleries added & synced`, "success");
 }
 
 async function copyAllClientLinks() {
@@ -705,17 +705,17 @@ async function initClientPortalMode(portalInfo) {
 
   // Pre-load ONLY this single client's Google Drive folder in the background
   if (!activeApiKey && !state.hasLocalProxy) {
-    els.clientGalleryStatus.textContent = "Google API Key missing — Drive Setup me key add karein";
+    els.clientGalleryStatus.textContent = "Google API Key required — add it in Settings";
     els.clientGalleryStatus.className = "client-gallery-status error";
     const notice = document.createElement("div");
     notice.className = "inline-feedback error";
     notice.style.marginTop = "8px";
     notice.textContent = portalInfo.isPreview
-      ? "Google API Key set nahi hai — isliye photos load nahi hui aur 'Find My Photos' disabled hai. Back to Studio Dashboard → Drive Setup me apni Google API Key paste karo!"
-      : "Google API Key missing — photographer se naya link maangein.";
+      ? "Google API Key is missing, so photos could not be loaded. Open Settings in the Studio Dashboard to add your key."
+      : "Gallery setup incomplete — please contact your photographer.";
     const scanControlsEl = document.querySelector(".scan-controls");
     if (scanControlsEl) scanControlsEl.prepend(notice);
-    showToast("Google API Key set nahi hai — Drive Setup me key add karein.", "error", 6000);
+    showToast("Google API Key is missing. Please add it in Settings.", "error", 6000);
     return;
   }
 
@@ -733,7 +733,7 @@ async function initClientPortalMode(portalInfo) {
     if (items.length === 0) {
       els.clientGalleryStatus.textContent = "No photos found in this gallery";
       els.clientGalleryStatus.className = "client-gallery-status error";
-      showToast("Is event folder me koi images nahi mili (folder public check karein).", "warning", 5000);
+      showToast("No images found in this gallery. Make sure the folder is shared publicly.", "warning", 5000);
     } else {
       state.sourceItems = items;
       els.clientGalleryStatus.textContent = `Ready — ${items.length} photos in this gallery`;
@@ -744,7 +744,7 @@ async function initClientPortalMode(portalInfo) {
     console.error(err);
     els.clientGalleryStatus.textContent = "Gallery load failed";
     els.clientGalleryStatus.className = "client-gallery-status error";
-    showToast(err.message || "Event gallery load nahi ho saki.", "error", 5500);
+    showToast(err.message || "Could not load event gallery.", "error", 5500);
   }
 }
 
@@ -790,7 +790,7 @@ async function ensureModelsLoaded() {
 // ---------- Step 1: Reference Selfie Handling ----------
 async function handleSelfieFile(file) {
   if (!file || !file.type.startsWith("image/")) {
-    showToast("Kripya ek valid image file (JPG/PNG/WEBP) select karein.", "warning");
+    showToast("Please select a valid image file (JPG, PNG, or WEBP).", "warning");
     return;
   }
 
@@ -813,7 +813,7 @@ async function handleSelfieFile(file) {
     if (faces.length === 0) {
       state.selfieFaces = [];
       state.selectedFaceIndex = 0;
-      setSelfieFeedback("error", "Is photo me koi face nahi mila. Ek clear front-facing selfie try karein.");
+      setSelfieFeedback("error", "No face detected. Please try a clear front-facing photo.");
       showToast("No face detected in reference photo.", "error");
     } else {
       state.selfieFaces = faces.map((f) => ({
@@ -825,14 +825,14 @@ async function handleSelfieFile(file) {
 
       if (faces.length > 1) {
         renderFacePicker();
-        setSelfieFeedback("warning", `${faces.length} faces mile! Neeche se apna face select karein.`);
+        setSelfieFeedback("warning", `${faces.length} faces detected. Select which person to search.`);
       } else {
-        setSelfieFeedback("success", "Face detected! Ab Step 2 me Google Drive ya Local Folder choose karein.");
+        setSelfieFeedback("success", "Face detected. Now select a photo source or click Find My Photos.");
       }
     }
   } catch (err) {
     console.error(err);
-    setSelfieFeedback("error", err.message || "Face detection fail ho gaya.");
+    setSelfieFeedback("error", err.message || "Face detection failed.");
     showToast(err.message || "Failed to process selfie", "error");
   } finally {
     els.selfieScanningOverlay.classList.add("hidden");
@@ -911,7 +911,7 @@ function clearSelfie() {
 // ---------- Camera Capture ----------
 async function openCamera() {
   if (!navigator.mediaDevices?.getUserMedia) {
-    showToast("Is browser me camera support available nahi hai.", "error");
+    showToast("Camera access is not supported in this browser.", "error");
     return;
   }
   try {
@@ -922,7 +922,7 @@ async function openCamera() {
     els.cameraVideo.srcObject = state.cameraStream;
     els.cameraModal.classList.remove("hidden");
   } catch (err) {
-    showToast("Camera permission denied ya device par camera nahi mila.", "error");
+    showToast("Camera permission denied or no camera found.", "error");
   }
 }
 
@@ -997,13 +997,13 @@ async function loadPublicDriveFolder() {
   const raw = els.driveFolderInput.value.trim();
   const folderId = extractFolderId(raw);
   if (!folderId) {
-    showToast("Valid Google Drive folder link ya Folder ID paste karein.", "warning");
+    showToast("Please enter a valid Google Drive folder link or ID.", "warning");
     els.driveFolderInput.focus();
     return;
   }
 
   if (!state.settings.apiKey && !state.hasLocalProxy) {
-    showToast("Public Drive folder ke liye pehle Google API Key add karein.", "warning");
+    showToast("Please add a Google API Key in Settings first.", "warning");
     openSettingsModal();
     return;
   }
@@ -1023,15 +1023,15 @@ async function loadPublicDriveFolder() {
     });
 
     if (items.length === 0) {
-      showToast("Is folder me koi images nahi mili. Check karein ki folder public hai.", "warning");
+      showToast("No images found in this folder. Verify the folder is shared publicly.", "warning");
       clearSource();
     } else {
       setSourceItems(items, "Google Drive Folder");
-      showToast(`${items.length} photos Google Drive se load ho gayi!`, "success");
+      showToast(`Loaded ${items.length} photos from Google Drive`, "success");
     }
   } catch (err) {
     console.error(err);
-    showToast(err.message || "Google Drive folder load nahi hua.", "error", 5200);
+    showToast(err.message || "Could not load Google Drive folder.", "error", 5200);
   } finally {
     els.loadDriveLinkBtn.disabled = false;
     els.loadDriveLinkBtn.textContent = "Load";
@@ -1041,7 +1041,7 @@ async function loadPublicDriveFolder() {
 // Tab 2: Personal Google Drive OAuth
 async function signInGoogleDrive() {
   if (!state.settings.clientId) {
-    showToast("Pehle Drive Setup me OAuth Client ID paste karein.", "warning");
+    showToast("Please add your OAuth Client ID in Settings first.", "warning");
     openSettingsModal();
     return;
   }
@@ -1055,7 +1055,7 @@ async function signInGoogleDrive() {
     els.oauthUserEmail.textContent = email;
     els.oauthSignedOutView.classList.add("hidden");
     els.oauthSignedInView.classList.remove("hidden");
-    showToast("Google Drive connect ho gaya!", "success");
+    showToast("Google Drive connected!", "success");
 
     // Populate folder dropdown
     els.oauthFolderSelect.innerHTML = `<option value="ALL">All Photos in My Drive (Recommended)</option>`;
@@ -1091,7 +1091,7 @@ function signOutGoogleDrive() {
 
 async function loadOauthDrivePhotos() {
   if (!state.oauthToken) {
-    showToast("Pehle Google Drive me Sign In karein.", "warning");
+    showToast("Please sign in to Google Drive first.", "warning");
     return;
   }
   const folderId = els.oauthFolderSelect.value || "ALL";
@@ -1109,18 +1109,18 @@ async function loadOauthDrivePhotos() {
     });
 
     if (items.length === 0) {
-      showToast("Is location me koi images nahi mili.", "warning");
+      showToast("No images found in this location.", "warning");
       clearSource();
     } else {
       const selectedLabel = folderId === "ALL"
         ? "My Google Drive"
         : els.oauthFolderSelect.options[els.oauthFolderSelect.selectedIndex]?.text || "Drive Folder";
       setSourceItems(items, selectedLabel);
-      showToast(`${items.length} photos load ho gayi!`, "success");
+      showToast(`Loaded ${items.length} photos`, "success");
     }
   } catch (err) {
     console.error(err);
-    showToast(err.message || "Drive photos load karne me error aaya.", "error", 5000);
+    showToast(err.message || "Failed to load Drive photos.", "error", 5000);
   } finally {
     els.loadOauthPhotosBtn.disabled = false;
     els.loadOauthPhotosBtn.textContent = "Load";
@@ -1131,7 +1131,7 @@ async function loadOauthDrivePhotos() {
 function handleLocalFiles(fileList) {
   const imageFiles = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
   if (imageFiles.length === 0) {
-    showToast("Koi image files nahi mili. JPG, PNG ya WEBP folder choose karein.", "warning");
+    showToast("No image files found. Choose a JPG, PNG, or WEBP folder.", "warning");
     return;
   }
 
@@ -1160,11 +1160,11 @@ async function startScan() {
   if (state.isScanning) return;
   const targetFace = state.selfieFaces[state.selectedFaceIndex];
   if (!targetFace) {
-    showToast("Pehle Step 1 me apni selfie upload karein.", "warning");
+    showToast("Please upload your selfie first.", "warning");
     return;
   }
   if (state.sourceItems.length === 0) {
-    showToast("Pehle Step 2 me Drive folder ya local photos load karein.", "warning");
+    showToast("Please load a Drive folder or local photos first.", "warning");
     return;
   }
 
@@ -1283,12 +1283,12 @@ async function startScan() {
     } else {
       els.progressTitle.textContent = `Scan complete! Found ${state.matches.length} matching photo${state.matches.length === 1 ? "" : "s"}`;
       if (state.matches.length > 0) {
-        showToast(`Yay! ${state.matches.length} matching photos mil gayi.`, "success");
+        showToast(`Found ${state.matches.length} matching photos`, "success");
       } else {
-        showToast("Koi matching photo nahi mili. Sensitivity 'Broad' try karein.", "warning");
+        showToast("No matching photos found. Try setting sensitivity to Broad.", "warning");
       }
       if (errors > 0) {
-        showToast(`${errors} file(s) skip hui (corrupt ya restricted).`, "warning");
+        showToast(`Skipped ${errors} file(s) (corrupted or restricted).`, "warning");
       }
     }
     els.progressSub.textContent = `Checked ${scanned} of ${total} photos (${cachedHits} from instant cache)`;
@@ -1458,7 +1458,7 @@ async function downloadMatchesAsZip(items, buttonEl, labelEl, defaultLabel) {
   }
 
   if (!window.JSZip) {
-    showToast("ZIP library load nahi hui — single download try karein.", "error");
+    showToast("ZIP library failed to load — please download individually.", "error");
     return;
   }
 
@@ -1489,7 +1489,7 @@ async function downloadMatchesAsZip(items, buttonEl, labelEl, defaultLabel) {
     const zipBlob = await zip.generateAsync({ type: "blob" });
     const stamp = new Date().toISOString().slice(0, 10);
     triggerDownload(zipBlob, `My-DriveFace-Photos-${stamp}.zip`);
-    showToast(`${items.length} photos ZIP me download ho gayi!`, "success");
+    showToast(`Downloaded ${items.length} photos as ZIP`, "success");
   } catch (err) {
     console.error(err);
     showToast(err.message || "ZIP download failed.", "error");
@@ -1576,7 +1576,7 @@ function handleSaveSettings() {
   updateCredentialBanners();
   renderClientsDashboard();
   closeSettingsModal();
-  showToast("Google Drive settings save ho gayi!", "success");
+  showToast("Settings saved!", "success");
 }
 
 // ---------- Wire Event Listeners ----------

@@ -105,11 +105,11 @@ async function driveFetchJson(url, { apiKey, accessToken }) {
       const data = await res.json();
       const apiMsg = data?.error?.message;
       if (res.status === 403) {
-        errMsg = `Access denied (403): Check API Key restrictions / Drive API enabled, aur folder "Anyone with the link can view" set hona chahiye. (${apiMsg || ""})`;
+        errMsg = `Access denied (403): Check API Key restrictions, ensure Drive API is enabled, and set folder sharing to "Anyone with the link can view". (${apiMsg || ""})`;
       } else if (res.status === 404) {
-        errMsg = "Folder nahi mila (404). Drive link/ID verify karein aur folder sharing public check karein.";
+        errMsg = "Folder not found (404). Verify the Drive link/ID and confirm public sharing is enabled.";
       } else if (res.status === 401) {
-        errMsg = "Google login expire ho gaya. Kripya dobara Sign In karein.";
+        errMsg = "Google session expired. Please sign in again.";
       } else if (apiMsg) {
         errMsg = apiMsg;
       }
@@ -296,7 +296,7 @@ export async function fetchDriveFullBlob(item) {
 export function requestGoogleAccessToken(clientId) {
   return new Promise((resolve, reject) => {
     if (!window.google?.accounts?.oauth2) {
-      reject(new Error("Google Sign-In library load nahi hui. Internet check karke page refresh karein."));
+      reject(new Error("Google Sign-In library failed to load. Check your connection and refresh."));
       return;
     }
 
@@ -311,7 +311,7 @@ export function requestGoogleAccessToken(clientId) {
         resolve(response.access_token);
       },
       error_callback: (err) => {
-        reject(new Error(err?.message || "Google Sign-In popup closed ya block ho gaya."));
+        reject(new Error(err?.message || "Google Sign-In popup was closed or blocked."));
       }
     });
 

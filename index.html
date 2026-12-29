@@ -310,8 +310,8 @@
           <line x1="12" y1="16" x2="12.01" y2="16" />
         </svg>
         <div class="api-banner-text">
-          <span>Clients ko bina kisi setup ke link bhejne ke liye pehle <strong>Drive Setup</strong> me apni Google API Key add karo (restricted HTTP referrer recommended).</span>
-          <button type="button" class="link-btn" id="studioOpenSettingsBtn">Open Drive Setup</button>
+          <span>Add your Google API Key in <strong>Settings</strong> to share client links without setup (HTTP referrer restriction recommended).</span>
+          <button type="button" class="link-btn" id="studioOpenSettingsBtn">Open Settings</button>
         </div>
       </div>
 
@@ -383,8 +383,8 @@
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
         </div>
-        <h3>Gallery link nahi mila</h3>
-        <p>Ye client link incomplete ya purana lag raha hai. Apne photographer se naya share link maangein.</p>
+        <h3>Gallery link not found</h3>
+        <p>This link appears incomplete or expired. Please request a fresh link from your photographer.</p>
       </div>
 
       <!-- Main Workspace Grid (2-col in Quick Scan, centered 1-col in Client Portal) -->
@@ -511,17 +511,17 @@
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
             <div class="api-banner-text">
-              <span id="apiKeyBannerMsg">Google API Key add karo public Drive folders scan karne ke liye.</span>
-              <button type="button" class="link-btn" id="bannerOpenSettingsBtn">Open Drive Setup</button>
+              <span id="apiKeyBannerMsg">Add a Google API Key to scan public Drive folders.</span>
+              <button type="button" class="link-btn" id="bannerOpenSettingsBtn">Open Settings</button>
             </div>
           </div>
-          <p class="helper-note">Folder permission <strong>"Anyone with the link can view"</strong> hona chahiye. Bina API key test karna ho to <strong>Local Folder</strong> tab try karo!</p>
+          <p class="helper-note">Set folder sharing to <strong>"Anyone with the link can view"</strong>. To test without an API key, use the <strong>Local Folder</strong> tab.</p>
         </div>
 
         <!-- Tab 2: Personal Google Drive OAuth -->
         <div class="tab-panel" id="panelDriveAuth" role="tabpanel" aria-labelledby="tabDriveAuth">
           <div id="oauthSignedOutView">
-            <p class="helper-note" style="margin-top:0">Apne personal Google Drive me login karke private folders ya poori Drive ki photos scan karo.</p>
+            <p class="helper-note" style="margin-top:0">Sign in to scan private folders or your entire personal Google Drive.</p>
             <button type="button" class="btn btn-google" id="googleSignInBtn">
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                 <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
@@ -538,8 +538,8 @@
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
               <div class="api-banner-text">
-                <span id="clientIdBannerMsg">OAuth Client ID set nahi hai. Drive Setup me jaakar paste karo.</span>
-                <button type="button" class="link-btn" id="bannerClientSettingsBtn">Open Drive Setup</button>
+                <span id="clientIdBannerMsg">OAuth Client ID is not configured. Add it in Settings.</span>
+                <button type="button" class="link-btn" id="bannerClientSettingsBtn">Open Settings</button>
               </div>
             </div>
           </div>
@@ -727,7 +727,7 @@
         </div>
         <div>
           <h3>Zero Server Uploads</h3>
-          <p>Saari face-matching aapke browser me hoti hai. Photos kisi third-party server par nahi jaati.</p>
+          <p>All face matching runs locally in your browser. Photos are never uploaded to third-party servers.</p>
         </div>
       </div>
       <div class="feature-item">
@@ -738,7 +738,7 @@
         </div>
         <div>
           <h3>Smart Face Cache</h3>
-          <p>Ek baar scan hone ke baad descriptors cache ho jaate hain — doosri photo se search turant hoga.</p>
+          <p>Face descriptors are cached after the first scan so repeat searches run instantly.</p>
         </div>
       </div>
       <div class="feature-item">
@@ -751,7 +751,7 @@
         </div>
         <div>
           <h3>Single &amp; Bulk ZIP Download</h3>
-          <p>Full-resolution photos ek-ek karke ya ek saath ZIP file me download karo.</p>
+          <p>Download full-resolution photos individually or all at once in a ZIP file.</p>
         </div>
       </div>
     </section>
@@ -861,7 +861,7 @@
       <div class="modal-header">
         <div>
           <h2 id="settingsModalTitle">Google Drive API Setup</h2>
-          <p class="card-desc">Keys sirf aapke browser ke <code>localStorage</code> me save hoti hain</p>
+          <p class="card-desc">Keys are stored locally in your browser via <code>localStorage</code>.</p>
         </div>
         <button type="button" class="icon-btn icon-only" id="closeSettingsBtn" aria-label="Close setup modal">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -873,7 +873,7 @@
 
       <div class="settings-body">
         <div class="form-group">
-          <label class="field-label" for="apiKeyInput">Google API Key <span class="label-hint">(Public / Shared Drive folders ke liye)</span></label>
+          <label class="field-label" for="apiKeyInput">Google API Key <span class="label-hint">(For public or shared Drive folders)</span></label>
           <input type="text" id="apiKeyInput" class="text-input" placeholder="AIzaSy..." autocomplete="off" />
         </div>
 
@@ -883,13 +883,13 @@
         </label>
 
         <div class="form-group">
-          <label class="field-label" for="clientIdInput">OAuth 2.0 Client ID <span class="label-hint">(Personal Google Drive login ke liye)</span></label>
+          <label class="field-label" for="clientIdInput">OAuth 2.0 Client ID <span class="label-hint">(For personal Google Drive sign-in)</span></label>
           <input type="text" id="clientIdInput" class="text-input" placeholder="123456789-abc.apps.googleusercontent.com" autocomplete="off" />
         </div>
 
         <div class="origin-box">
           <div>
-            <span class="origin-label">Authorized JavaScript Origin (OAuth setup me ye copy karo):</span>
+            <span class="origin-label">Authorized JavaScript Origin (copy this for OAuth setup):</span>
             <code id="currentOriginCode">http://localhost:8080</code>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="copyOriginBtn">Copy</button>
@@ -898,10 +898,10 @@
         <details class="setup-guide" open>
           <summary>2-Minute Free Setup Guide (Simple Steps)</summary>
           <ol class="guide-steps">
-            <li><a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">Google Cloud Console</a> kholo aur ek naya project banao (e.g. <strong>DriveFace</strong>).</li>
-            <li>Left menu: <strong>APIs &amp; Services → Library</strong> me jaao → <strong>Google Drive API</strong> search karke <strong>Enable</strong> karo.</li>
-            <li><strong>Public Folder Link ke liye:</strong> <strong>Credentials → Create Credentials → API Key</strong> banao, copy karke upar <em>Google API Key</em> me paste karo.</li>
-            <li><strong>Apni Personal Drive Login ke liye:</strong> <strong>OAuth consent screen</strong> configure karo (External → apna Gmail add karo Test Users me). Phir <strong>Credentials → Create Credentials → OAuth client ID → Web application</strong> banao aur <em>Authorized JavaScript origins</em> me upar wala URL add karo. Client ID copy karke upar paste karo.</li>
+            <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">Google Cloud Console</a> and create a new project (e.g. <strong>DriveFace</strong>).</li>
+            <li>Go to <strong>APIs &amp; Services → Library</strong>, search for <strong>Google Drive API</strong>, and click <strong>Enable</strong>.</li>
+            <li><strong>For Public Folder Links:</strong> Go to <strong>Credentials → Create Credentials → API Key</strong>, copy it, and paste it above.</li>
+            <li><strong>For Personal Drive Sign-In:</strong> Configure the <strong>OAuth consent screen</strong> (External → add your Gmail as a Test User). Then create an <strong>OAuth client ID → Web application</strong>, add the origin URL above under <em>Authorized JavaScript origins</em>, and paste the Client ID above.</li>
           </ol>
         </details>
       </div>
@@ -921,7 +921,7 @@
       <div class="modal-header">
         <div>
           <h2 id="clientModalTitle">Add Client Drive</h2>
-          <p class="card-desc">Is client ke liye alag unique shareable link generate hoga</p>
+          <p class="card-desc">A unique private shareable link will be generated for this gallery.</p>
         </div>
         <button type="button" class="icon-btn icon-only" id="closeClientModalBtn" aria-label="Close client modal">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -961,8 +961,8 @@
     <div class="modal card modal-lg">
       <div class="modal-header">
         <div>
-          <h2 id="bulkAddModalTitle">Bulk Add Client Drives (10–15+ ek saath)</h2>
-          <p class="card-desc">Har line par ek client ka naam aur Drive folder link paste karo — sabke alag links turant ban jayenge</p>
+          <h2 id="bulkAddModalTitle">Bulk Add Galleries</h2>
+          <p class="card-desc">Paste one client name and Drive folder link per line to generate separate links instantly.</p>
         </div>
         <button type="button" class="icon-btn icon-only" id="closeBulkAddBtn" aria-label="Close bulk add modal">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -973,7 +973,7 @@
       </div>
       <div class="settings-body">
         <div class="form-group">
-          <label class="field-label" for="bulkClientsTextarea">Format: <code>Client Name | Drive Folder Link</code> <span class="label-hint">(ya sirf Drive links)</span></label>
+          <label class="field-label" for="bulkClientsTextarea">Format: <code>Client Name | Drive Folder Link</code> <span class="label-hint">(or Drive links only)</span></label>
           <textarea id="bulkClientsTextarea" class="text-area" rows="8" placeholder="Rahul & Priya Wedding | https://drive.google.com/drive/folders/1AbC...
 Patel Family Reception | https://drive.google.com/drive/folders/2DeF...
 Mehta Engagement | https://drive.google.com/drive/folders/3GhI..."></textarea>
@@ -999,6 +999,6 @@ Mehta Engagement | https://drive.google.com/drive/folders/3GhI..."></textarea>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script type="module" src="js/app.js?v=5"></script>
+  <script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>

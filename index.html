@@ -9,9 +9,166 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=3" />
+  <link rel="stylesheet" href="css/styles.css?v=4" />
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem("driveface_settings_v1") || "{}");
+      if (s.theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    } catch (e) {}
+  </script>
+  <style>
+    .app-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: radial-gradient(ellipse 75% 55% at 50% 42%, rgba(124, 58, 237, 0.14), transparent 70%), #FAF7FF;
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1), visibility 420ms;
+    }
+    [data-theme="dark"] .app-loader {
+      background: radial-gradient(ellipse 75% 55% at 50% 42%, rgba(139, 92, 246, 0.24), transparent 70%), #0B0A14;
+    }
+    .app-loader.is-hidden {
+      opacity: 0;
+      transform: scale(1.035);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-emblem-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+    }
+    .loader-halo {
+      position: absolute;
+      inset: -8px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(236, 72, 153, 0.28));
+      filter: blur(18px);
+      animation: loaderPulse 2s ease-in-out infinite;
+    }
+    .loader-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 26px;
+      border: 2px solid rgba(124, 58, 237, 0.22);
+      animation: loaderRing 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .loader-box {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      overflow: hidden;
+      background: linear-gradient(135deg, #7C3AED 0%, #6366F1 60%, #EC4899 100%);
+      box-shadow: 0 20px 44px -12px rgba(124, 58, 237, 0.55);
+      animation: loaderFloat 2.4s ease-in-out infinite;
+    }
+    .loader-scan-beam {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+      animation: loaderScan 1.65s ease-in-out infinite;
+    }
+    .loader-brand {
+      font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0F172A;
+      margin-top: 2px;
+    }
+    [data-theme="dark"] .loader-brand { color: #F8FAFC; }
+    .loader-brand span { color: #7C3AED; }
+    [data-theme="dark"] .loader-brand span { color: #A78BFA; }
+    .loader-track {
+      width: 150px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.14);
+      overflow: hidden;
+    }
+    .loader-bar {
+      width: 45%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7C3AED, #6366F1, #EC4899);
+      animation: loaderSlide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .loader-status {
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #64748B;
+    }
+    [data-theme="dark"] .loader-status { color: #94A3B8; }
+    @keyframes loaderScan {
+      0%, 100% { top: 18px; opacity: 0.45; }
+      50% { top: 61px; opacity: 1; }
+    }
+    @keyframes loaderFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes loaderPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.65; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes loaderRing {
+      0% { transform: scale(0.96); opacity: 0.8; }
+      70%, 100% { transform: scale(1.24); opacity: 0; }
+    }
+    @keyframes loaderSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(250%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .loader-halo, .loader-ring, .loader-box, .loader-scan-beam, .loader-bar { animation: none !important; }
+    }
+  </style>
 </head>
 <body>
+  <!-- Branded Opening Splash Loader -->
+  <div class="app-loader" id="appLoader" role="status" aria-live="polite" aria-label="Loading DriveFace Studio">
+    <div class="loader-emblem-wrap" aria-hidden="true">
+      <span class="loader-halo"></span>
+      <span class="loader-ring"></span>
+      <div class="loader-box">
+        <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+          <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+          <path d="M20 16v2a2 2 0 0 1-2 2h-2" />
+          <path d="M8 20H6a2 2 0 0 1-2-2v-2" />
+          <circle cx="12" cy="10" r="3" />
+          <path d="M7.5 17a5.5 5.5 0 0 1 9 0" />
+        </svg>
+        <span class="loader-scan-beam"></span>
+      </div>
+    </div>
+    <div class="loader-brand" id="loaderBrand">Drive<span>Face</span></div>
+    <div class="loader-track" aria-hidden="true"><div class="loader-bar"></div></div>
+    <div class="loader-status" id="loaderStatus">Preparing your galleries...</div>
+  </div>
+  <script>
+    // Safety failsafe so loader never gets stuck even on slow CDN
+    setTimeout(function () {
+      var el = document.getElementById("appLoader");
+      if (el) el.classList.add("is-hidden");
+    }, 4500);
+  </script>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- Preview Mode Top Bar (shown only when photographer previews a client link) -->
@@ -842,6 +999,6 @@ Mehta Engagement | https://drive.google.com/drive/folders/3GhI..."></textarea>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

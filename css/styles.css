@@ -2014,3 +2014,134 @@ button {
     flex-wrap: wrap;
   }
 }
+
+/* =========================================================
+   Smooth Motion, Micro-Interactions & View Polish
+   ========================================================= */
+:root {
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body {
+  transition: background-color 280ms var(--ease-smooth), color 220ms var(--ease-smooth);
+}
+
+/* Smooth Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-primary); background-clip: content-box; }
+
+/* Smooth Reveal Animations */
+@keyframes fadeUpIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInSoft {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modalPopIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+body.app-ready .studio-view:not(.hidden),
+body.app-ready .scanner-view:not(.hidden) {
+  animation: fadeInSoft 320ms var(--ease-smooth) both;
+}
+body.app-ready .hero {
+  animation: fadeUpIn 480ms var(--ease-smooth) both;
+}
+body.app-ready .studio-stats-row {
+  animation: fadeUpIn 520ms 60ms var(--ease-smooth) both;
+}
+body.app-ready .studio-toolbar {
+  animation: fadeUpIn 520ms 110ms var(--ease-smooth) both;
+}
+body.app-ready .workspace-grid {
+  animation: fadeUpIn 520ms 90ms var(--ease-smooth) both;
+}
+
+.tab-panel.active {
+  animation: fadeUpIn 260ms var(--ease-smooth) both;
+}
+
+/* Smooth Card Lift & Tactile Feedback */
+.card,
+.client-card,
+.photo-card,
+.feature-item {
+  transition: transform 260ms var(--ease-smooth), box-shadow 260ms var(--ease-smooth), border-color 220ms var(--ease-smooth), background-color 220ms var(--ease-smooth);
+}
+.client-card {
+  animation: fadeUpIn 400ms var(--ease-smooth) both;
+}
+.client-card:nth-child(2) { animation-delay: 45ms; }
+.client-card:nth-child(3) { animation-delay: 90ms; }
+.client-card:nth-child(4) { animation-delay: 135ms; }
+.client-card:nth-child(5) { animation-delay: 180ms; }
+.client-card:nth-child(6) { animation-delay: 225ms; }
+.client-card:hover {
+  transform: translateY(-4px);
+}
+.photo-card {
+  animation: fadeUpIn 360ms var(--ease-smooth) both;
+}
+.photo-card:hover {
+  transform: translateY(-4px);
+}
+.photo-thumb-box img {
+  transition: transform 420ms var(--ease-smooth);
+}
+
+/* Silky Buttons */
+.btn, .icon-btn, .nav-pill, .tab-btn {
+  transition: transform 180ms var(--ease-smooth), box-shadow 220ms var(--ease-smooth), background 200ms var(--ease-smooth), border-color 200ms var(--ease-smooth), color 200ms var(--ease-smooth), filter 200ms var(--ease-smooth);
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled), .icon-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Smooth Modals & Lightbox */
+.modal-backdrop:not(.hidden) {
+  animation: fadeInSoft 220ms var(--ease-smooth) both;
+}
+.modal-backdrop:not(.hidden) .modal {
+  animation: modalPopIn 280ms var(--ease-smooth) both;
+}
+.modal-backdrop:not(.hidden) .lightbox-shell {
+  animation: modalPopIn 260ms var(--ease-smooth) both;
+}
+
+/* Smooth Toast Entrance */
+.toast {
+  animation: modalPopIn 260ms var(--ease-smooth) both;
+}
+
+/* Smooth Header Glass */
+.site-header {
+  transition: background-color 240ms var(--ease-smooth), border-color 240ms var(--ease-smooth);
+}
+
+/* Smooth Progress Bar */
+.progress-bar-fill {
+  transition: width 320ms var(--ease-smooth);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .client-card, .photo-card, .tab-panel.active,
+  body.app-ready .hero, body.app-ready .studio-stats-row,
+  body.app-ready .studio-toolbar, body.app-ready .workspace-grid,
+  .modal-backdrop:not(.hidden), .modal-backdrop:not(.hidden) .modal {
+    animation: none !important;
+  }
+}

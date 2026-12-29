@@ -280,8 +280,8 @@ class DriveFaceHandler(SimpleHTTPRequestHandler):
                 ]
             else:
                 candidates = [
-                    f"https://lh3.googleusercontent.com/d/{file_id}=w960",
-                    f"https://drive.google.com/thumbnail?id={file_id}&sz=w960",
+                    f"https://lh3.googleusercontent.com/d/{file_id}=w1280",
+                    f"https://drive.google.com/thumbnail?id={file_id}&sz=w1280",
                 ]
 
             last_err = None

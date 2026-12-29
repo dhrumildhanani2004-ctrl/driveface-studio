@@ -1,7 +1,7 @@
 // Lightweight IndexedDB cache for computed face descriptors.
 // Allows instant re-searching of the same Drive folder or local files with a new selfie.
 
-const DB_NAME = "driveface_descriptor_cache_v1";
+const DB_NAME = "driveface_descriptor_cache_v2";
 const STORE_NAME = "descriptors";
 const DB_VERSION = 1;
 

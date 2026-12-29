@@ -9,13 +9,13 @@ export const GOOGLE_DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.readonl
 export const DRIVE_API_BASE = "https://www.googleapis.com/drive/v3";
 
 // Max dimension used during face detection so large DSLR photos stay fast
-export const MAX_SCAN_DIMENSION = 960;
+export const MAX_SCAN_DIMENSION = 1280;
 
 // Sensitivity presets mapping distance threshold -> friendly label
 export function getSensitivityLabel(threshold) {
-  if (threshold <= 0.42) return "Strict (Exact Match)";
-  if (threshold <= 0.48) return "High Precision";
-  if (threshold <= 0.54) return "Balanced (Recommended)";
+  if (threshold <= 0.36) return "Strict (Exact Only)";
+  if (threshold <= 0.42) return "Balanced (High Accuracy)";
+  if (threshold <= 0.46) return "Relaxed";
   return "Broad (More Photos)";
 }
 

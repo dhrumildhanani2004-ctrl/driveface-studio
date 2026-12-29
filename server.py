@@ -165,6 +165,12 @@ class DriveFaceHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
 
+    def end_headers(self):
+        path = getattr(self, "path", "").split("?", 1)[0].lower()
+        if path == "/" or path.endswith((".html", ".js", ".css")):
+            self.send_header("Cache-Control", "no-cache, must-revalidate")
+        super().end_headers()
+
     def log_message(self, format, *args):
         path = args[0] if args else ""
         if "/api/drive/image" in str(path):

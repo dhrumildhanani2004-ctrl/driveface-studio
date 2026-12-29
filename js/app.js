@@ -5,15 +5,15 @@ import {
   saveSettings,
   getSensitivityLabel,
   formatBytes
-} from "./config.js?v=8";
-import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js?v=8";
+} from "./config.js?v=9";
+import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js?v=9";
 import {
   loadModels,
   blobToScaledCanvas,
   detectAllFacesWithDescriptors,
   cropFaceThumbnail,
   findBestFaceMatch
-} from "./face-engine.js?v=8";
+} from "./face-engine.js?v=9";
 import {
   extractFolderId,
   detectLocalProxy,
@@ -23,7 +23,7 @@ import {
   fetchDriveFullBlob,
   requestGoogleAccessToken,
   fetchGoogleUserEmail
-} from "./drive-client.js?v=8";
+} from "./drive-client.js?v=9";
 import {
   loadClients,
   saveClients,
@@ -39,8 +39,11 @@ import {
   syncLocalClientsToServer,
   upsertSharedClients,
   updateSharedClient,
-  deleteSharedClient
-} from "./studio.js?v=8";
+  deleteSharedClient,
+  fetchAuthStatus,
+  loginAdmin,
+  logoutAdmin
+} from "./studio.js?v=9";
 
 // ---------- Application State ----------
 const state = {
@@ -384,12 +387,13 @@ function renderClientsDashboard() {
     const titleBlock = document.createElement("div");
     titleBlock.className = "client-title-block";
     titleBlock.innerHTML = `
-      <div class="client-avatar" aria-hidden="true">${initials}</div>
+      <div class="client-avatar" aria-hidden="true"></div>
       <div style="min-width:0">
         <h3 class="client-name"></h3>
         <div class="client-subtitle"></div>
       </div>
     `;
+    titleBlock.querySelector(".client-avatar").textContent = initials;
     titleBlock.querySelector(".client-name").textContent = client.name;
     titleBlock.querySelector(".client-subtitle").textContent = client.dateNote || "Private Event Gallery";
 
@@ -1864,11 +1868,11 @@ function bindEvents() {
     state.hasLocalProxy = hasProxy;
     updateCredentialBanners();
 
-    if (hasProxy) {
-      const loaderStatus = document.getElementById("loaderStatus");
-      if (loaderStatus) loaderStatus.textContent = "Syncing client galleries...";
-      await refreshSharedClients(true);
-    }
+    const adminLoginModal = document.getElementById("adminLoginModal");
+    const adminLoginForm = document.getElementById("adminLoginForm");
+    const adminPasswordInput = document.getElementById("adminPasswordInput");
+    const adminLoginError = document.getElementById("adminLoginError");
+    const adminLogoutBtn = document.getElementById("adminLogoutBtn");
 
     let activePortal = parseActiveClientFromUrl(state.clients);
     if (activePortal?.missing && hasProxy && activePortal.eventId) {
@@ -1878,6 +1882,57 @@ function bindEvents() {
       }
     }
 
+    const unlockAndStartStudio = async () => {
+      if (hasProxy) {
+        const loaderStatus = document.getElementById("loaderStatus");
+        if (loaderStatus) loaderStatus.textContent = "Syncing client galleries...";
+        await refreshSharedClients(true);
+      }
+      renderClientsDashboard();
+      switchMainView("studio");
+      hideAppLoader(420);
+    };
+
+    if (hasProxy && !activePortal) {
+      const auth = await fetchAuthStatus();
+      if (auth?.authRequired && !auth?.authenticated) {
+        hideAppLoader(350);
+        if (adminLoginModal) adminLoginModal.classList.remove("hidden");
+        if (adminPasswordInput) adminPasswordInput.focus();
+        if (adminLoginForm && !adminLoginForm.dataset.bound) {
+          adminLoginForm.dataset.bound = "1";
+          adminLoginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            adminLoginError.classList.add("hidden");
+            try {
+              await loginAdmin(adminPasswordInput.value);
+              adminPasswordInput.value = "";
+              adminLoginModal.classList.add("hidden");
+              if (adminLogoutBtn) adminLogoutBtn.classList.remove("hidden");
+              await unlockAndStartStudio();
+            } catch (err) {
+              adminLoginError.textContent = err.message || "Incorrect password.";
+              adminLoginError.classList.remove("hidden");
+            }
+          });
+        }
+        return;
+      }
+      if (auth?.authRequired && auth?.authenticated && adminLogoutBtn) {
+        adminLogoutBtn.classList.remove("hidden");
+      }
+      await refreshSharedClients(true);
+    }
+
+    if (adminLogoutBtn && !adminLogoutBtn.dataset.bound) {
+      adminLogoutBtn.dataset.bound = "1";
+      adminLogoutBtn.addEventListener("click", async () => {
+        await logoutAdmin();
+        window.location.reload();
+      });
+    }
+
+    // keep variable in scope for lines below
     if (activePortal) {
       const loaderBrand = document.getElementById("loaderBrand");
       const loaderStatus = document.getElementById("loaderStatus");

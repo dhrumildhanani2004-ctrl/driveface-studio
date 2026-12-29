@@ -5,15 +5,15 @@ import {
   saveSettings,
   getSensitivityLabel,
   formatBytes
-} from "./config.js?v=7";
-import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js?v=7";
+} from "./config.js?v=8";
+import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js?v=8";
 import {
   loadModels,
   blobToScaledCanvas,
   detectAllFacesWithDescriptors,
   cropFaceThumbnail,
   findBestFaceMatch
-} from "./face-engine.js?v=7";
+} from "./face-engine.js?v=8";
 import {
   extractFolderId,
   detectLocalProxy,
@@ -23,7 +23,7 @@ import {
   fetchDriveFullBlob,
   requestGoogleAccessToken,
   fetchGoogleUserEmail
-} from "./drive-client.js?v=7";
+} from "./drive-client.js?v=8";
 import {
   loadClients,
   saveClients,
@@ -40,7 +40,7 @@ import {
   upsertSharedClients,
   updateSharedClient,
   deleteSharedClient
-} from "./studio.js?v=7";
+} from "./studio.js?v=8";
 
 // ---------- Application State ----------
 const state = {
@@ -809,7 +809,7 @@ async function handleSelfieFile(file) {
     await ensureModelsLoaded();
     els.selfieScanningText.textContent = "Detecting face...";
 
-    const faces = await detectAllFacesWithDescriptors(canvas, 0.42);
+    const faces = await detectAllFacesWithDescriptors(canvas, 0.60, 48);
     if (faces.length === 0) {
       state.selfieFaces = [];
       state.selectedFaceIndex = 0;
@@ -1240,7 +1240,7 @@ async function startScan() {
           els.scanningThumb.src = thumbUrl;
 
           const { canvas } = await blobToScaledCanvas(previewBlob);
-          const detected = await detectAllFacesWithDescriptors(canvas, 0.45);
+          const detected = await detectAllFacesWithDescriptors(canvas, 0.58, 40);
           faces = detected.map((f) => ({ box: f.box, descriptor: f.descriptor }));
           await setCachedFaces(item.cacheKey, faces);
 
@@ -1721,7 +1721,7 @@ function bindEvents() {
     );
   });
   els.retryBroadBtn.addEventListener("click", () => {
-    els.sensitivitySlider.value = "0.60";
+    els.sensitivitySlider.value = "0.48";
     syncSensitivityLabel();
     startScan();
   });

@@ -221,3 +221,79 @@ export function buildWhatsAppShareUrl(client, shareUrl) {
     `Neeche diye link par click karke apni ek selfie upload karein — aapki saari photos automatically mil jayengi aur download ho jayengi:\n${shareUrl}`;
   return `https://wa.me/?text=${encodeURIComponent(msg)}`;
 }
+
+// ---------- Shared Server Sync API (keeps all phones & PCs in sync) ----------
+const MIGRATED_KEY = "driveface_clients_migrated_v1";
+
+export function isLocalMigrationDone() {
+  try {
+    return localStorage.getItem(MIGRATED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markLocalMigrationDone() {
+  try {
+    localStorage.setItem(MIGRATED_KEY, "1");
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export async function fetchSharedClients() {
+  const res = await fetch("/api/clients", { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed loading shared clients (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data?.clients) ? data.clients : [];
+}
+
+export async function fetchSharedClientById(clientId) {
+  const res = await fetch(`/api/clients/${encodeURIComponent(clientId)}`, { cache: "no-store" });
+  if (!res.ok) return null;
+  const data = await res.json();
+  return data?.client || null;
+}
+
+export async function syncLocalClientsToServer(localClients) {
+  const res = await fetch("/api/clients/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clients: localClients || [] })
+  });
+  if (!res.ok) throw new Error(`Client sync failed (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data?.clients) ? data.clients : [];
+}
+
+export async function upsertSharedClients(records) {
+  const list = Array.isArray(records) ? records : [records];
+  const res = await fetch("/api/clients", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clients: list })
+  });
+  if (!res.ok) throw new Error(`Failed saving client (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data?.clients) ? data.clients : [];
+}
+
+export async function updateSharedClient(client) {
+  const res = await fetch(`/api/clients/${encodeURIComponent(client.id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(client)
+  });
+  if (!res.ok) throw new Error(`Failed updating client (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data?.clients) ? data.clients : [];
+}
+
+export async function deleteSharedClient(clientId) {
+  const res = await fetch(`/api/clients/${encodeURIComponent(clientId)}`, {
+    method: "DELETE"
+  });
+  if (!res.ok) throw new Error(`Failed deleting client (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data?.clients) ? data.clients : [];
+}

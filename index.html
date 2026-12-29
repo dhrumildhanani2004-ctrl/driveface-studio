@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=4" />
+  <link rel="stylesheet" href="css/styles.css?v=5" />
   <script>
     try {
       var s = JSON.parse(localStorage.getItem("driveface_settings_v1") || "{}");
@@ -205,7 +205,7 @@
             <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
             <path d="M16 3.13a4 4 0 0 1 0 7.75" />
           </svg>
-          <span>Client Drives</span>
+          <span>Galleries</span>
         </button>
         <button type="button" class="nav-pill" id="navQuickScanBtn" data-view="scan">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -222,12 +222,12 @@
           <span id="aiStatusText">AI Model: Standby</span>
         </div>
 
-        <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Google Drive API Settings" title="Google Drive API Setup & Guide">
+        <button type="button" class="icon-btn icon-only" id="openSettingsBtn" aria-label="Settings" title="Drive & API Settings">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3" />
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
-          <span class="btn-label-desktop">Drive Setup</span>
+          
         </button>
 
         <button type="button" class="icon-btn icon-only" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle Dark / Light Theme">
@@ -254,10 +254,10 @@
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
             <circle cx="12" cy="13" r="4" />
           </svg>
-          <span>Photographer Studio — Separate Link Per Client Drive</span>
+          <span>Studio</span>
         </div>
-        <h1 id="studioTitle" class="hero-title">Manage <span class="gradient-text">10–15+ Client Drives</span> in one place</h1>
-        <p class="hero-subtitle">Har client ki Google Drive alag add karo — har kisi ko alag unique link milega. Client apni link khol kar selfie upload karega to sirf uski Drive se uski photos milengi.</p>
+        <h1 id="studioTitle" class="hero-title">Client Galleries</h1>
+        <p class="hero-subtitle">Private AI face-search links for every client event.</p>
       </div>
 
       <!-- Studio Stats & API Reminder -->
@@ -284,19 +284,19 @@
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            <span>Add Client Drive</span>
+            <span>Add Gallery</span>
           </button>
           <button type="button" class="btn btn-secondary" id="openBulkAddBtn">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
               <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
             </svg>
-            <span>Bulk Add (10–15 Drives)</span>
+            <span>Bulk Add</span>
           </button>
         </div>
         <div class="studio-toolbar-right">
-          <button type="button" class="btn btn-ghost btn-sm" id="copyAllLinksBtn" disabled>Copy All Links</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="exportClientsBtn" disabled>Export Backup</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="copyAllLinksBtn" disabled>Copy All</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="exportClientsBtn" disabled>Export</button>
           <button type="button" class="btn btn-ghost btn-sm" id="importClientsBtn">Import</button>
           <input type="file" id="importClientsInput" accept="application/json" class="sr-only" />
         </div>
@@ -325,11 +325,11 @@
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
           </svg>
         </div>
-        <h3>No client Drives added yet</h3>
-        <p>Apne clients ki Google Drive folders add karo — ek-ek karke ya <strong>Bulk Add</strong> se 10–15 drives ek saath paste karke sabke alag shareable links banao!</p>
+        <h3>No galleries yet</h3>
+        <p>Add a Google Drive folder to generate a private photo-finder link for your client.</p>
         <div class="empty-actions">
-          <button type="button" class="btn btn-primary" id="emptyAddClientBtn">+ Add First Client Drive</button>
-          <button type="button" class="btn btn-secondary" id="emptyBulkAddBtn">Bulk Add 10–15 Drives</button>
+          <button type="button" class="btn btn-primary" id="emptyAddClientBtn">Add Gallery</button>
+          <button type="button" class="btn btn-secondary" id="emptyBulkAddBtn">Bulk Add</button>
         </div>
       </div>
     </section>
@@ -348,7 +348,7 @@
           <span id="scannerHeroBadgeText">100% Private — Face Matching Runs Locally in Your Browser</span>
         </div>
         <h1 id="heroTitle" class="hero-title">Find every photo of <span class="gradient-text">you</span> in seconds</h1>
-        <p class="hero-subtitle" id="scannerHeroSubtitle">Apni ek selfie upload karo — Google Drive ya local folder scan karke aapki saari matching photos automatically nikaal lo aur 1-click me download karo.</p>
+        <p class="hero-subtitle" id="scannerHeroSubtitle">Upload a selfie to find and download your photos instantly.</p>
 
         <!-- Client Event Date & Isolated Gallery Status Pill (Client Mode only) -->
         <div class="client-event-meta hidden" id="clientEventMeta">
@@ -396,7 +396,7 @@
             <span class="badge-num">1</span>
             <div>
               <h2 class="card-title">Add Your Reference Photo</h2>
-              <p class="card-desc">Ek clear front-facing selfie ya apni photo choose karo</p>
+              <p class="card-desc">Clear front-facing photo works best</p>
             </div>
           </div>
           <button type="button" class="text-btn hidden" id="clearSelfieBtn">Remove</button>
@@ -442,7 +442,7 @@
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
               <circle cx="12" cy="13" r="4" />
             </svg>
-            <span>Take Live Selfie</span>
+            <span>Camera</span>
           </button>
           <button type="button" class="btn btn-ghost" id="browseSelfieBtn">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -450,7 +450,7 @@
               <circle cx="8.5" cy="8.5" r="1.5" />
               <polyline points="21 15 16 10 5 21" />
             </svg>
-            <span>Choose File</span>
+            <span>Upload</span>
           </button>
         </div>
       </div>
@@ -463,7 +463,7 @@
             <span class="badge-num">2</span>
             <div>
               <h2 class="card-title">Choose Photo Source</h2>
-              <p class="card-desc">Google Drive folder link, login, ya apne PC ka folder select karo</p>
+              <p class="card-desc">Select a Drive folder or local photos</p>
             </div>
           </div>
         </div>
@@ -759,7 +759,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>DriveFace Studio — Powered by in-browser AI (<code>face-api</code>) &amp; Google Drive API v3</p>
+      <p>DriveFace Studio</p>
       <div class="footer-right">
         <span class="developer-credit">
           Developed by
@@ -767,7 +767,7 @@
           &amp;
           <a href="https://www.dgitpoint.com/" target="_blank" rel="noopener noreferrer">DG IT Point</a>
         </span>
-        <button type="button" class="text-btn" id="clearCacheBtn">Clear Scan Cache</button>
+        <button type="button" class="text-btn" id="clearCacheBtn">Clear Cache</button>
       </div>
     </div>
   </footer>
@@ -999,6 +999,6 @@ Mehta Engagement | https://drive.google.com/drive/folders/3GhI..."></textarea>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script type="module" src="js/app.js?v=4"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

@@ -5,15 +5,15 @@ import {
   saveSettings,
   getSensitivityLabel,
   formatBytes
-} from "./config.js";
-import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js";
+} from "./config.js?v=3";
+import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js?v=3";
 import {
   loadModels,
   blobToScaledCanvas,
   detectAllFacesWithDescriptors,
   cropFaceThumbnail,
   findBestFaceMatch
-} from "./face-engine.js";
+} from "./face-engine.js?v=3";
 import {
   extractFolderId,
   detectLocalProxy,
@@ -23,7 +23,7 @@ import {
   fetchDriveFullBlob,
   requestGoogleAccessToken,
   fetchGoogleUserEmail
-} from "./drive-client.js";
+} from "./drive-client.js?v=3";
 import {
   loadClients,
   saveClients,
@@ -40,7 +40,7 @@ import {
   upsertSharedClients,
   updateSharedClient,
   deleteSharedClient
-} from "./studio.js";
+} from "./studio.js?v=3";
 
 // ---------- Application State ----------
 const state = {

@@ -31,7 +31,15 @@ import {
   parseBulkClientLines,
   buildClientShareUrl,
   parseActiveClientFromUrl,
-  buildWhatsAppShareUrl
+  buildWhatsAppShareUrl,
+  isLocalMigrationDone,
+  markLocalMigrationDone,
+  fetchSharedClients,
+  fetchSharedClientById,
+  syncLocalClientsToServer,
+  upsertSharedClients,
+  updateSharedClient,
+  deleteSharedClient
 } from "./studio.js";
 
 // ---------- Application State ----------
@@ -481,7 +489,7 @@ function closeClientModal() {
   state.editingClientId = null;
 }
 
-function handleSaveClient() {
+async function handleSaveClient() {
   try {
     const record = createClientRecord({
       name: els.clientNameInput.value,
@@ -490,31 +498,48 @@ function handleSaveClient() {
       recursive: els.clientRecursiveCheck.checked
     });
 
-    if (state.editingClientId) {
-      state.clients = state.clients.map((c) =>
-        c.id === state.editingClientId
-          ? { ...record, id: c.id, createdAt: c.createdAt }
-          : c
-      );
-      showToast(`${record.name} update ho gaya!`, "success");
+    let finalRecord = record;
+    const isEdit = Boolean(state.editingClientId);
+    if (isEdit) {
+      const existing = state.clients.find((c) => c.id === state.editingClientId);
+      finalRecord = { ...record, id: existing?.id || state.editingClientId, createdAt: existing?.createdAt || record.createdAt };
+      state.clients = state.clients.map((c) => (c.id === state.editingClientId ? finalRecord : c));
     } else {
-      state.clients.unshift(record);
-      showToast(`${record.name} add ho gaya — unique link ready!`, "success");
+      state.clients.unshift(finalRecord);
+    }
+
+    if (state.hasLocalProxy) {
+      try {
+        state.clients = isEdit ? await updateSharedClient(finalRecord) : await upsertSharedClients(finalRecord);
+        markLocalMigrationDone();
+      } catch (syncErr) {
+        console.warn("Shared sync error:", syncErr);
+        showToast("Server sync me dikkat aayi — local copy save hai.", "warning");
+      }
     }
 
     saveClients(state.clients);
     renderClientsDashboard();
     closeClientModal();
+    showToast(isEdit ? `${finalRecord.name} update ho gaya!` : `${finalRecord.name} add ho gaya — sabhi devices par sync ho gaya!`, "success");
   } catch (err) {
     showToast(err.message || "Client save nahi hua.", "error");
   }
 }
 
-function deleteClient(clientId) {
+async function deleteClient(clientId) {
   const client = state.clients.find((c) => c.id === clientId);
   if (!client) return;
   if (!window.confirm(`Delete "${client.name}" from your Studio dashboard?`)) return;
   state.clients = state.clients.filter((c) => c.id !== clientId);
+  if (state.hasLocalProxy) {
+    try {
+      state.clients = await deleteSharedClient(clientId);
+      markLocalMigrationDone();
+    } catch (syncErr) {
+      console.warn("Shared delete sync error:", syncErr);
+    }
+  }
   saveClients(state.clients);
   renderClientsDashboard();
   showToast("Client gallery removed.");
@@ -557,7 +582,7 @@ function updateBulkPreview() {
   }
 }
 
-function handleBulkAddSubmit() {
+async function handleBulkAddSubmit() {
   const { valid } = parseBulkClientLines(els.bulkClientsTextarea.value, state.clients.length);
   if (valid.length === 0) return;
 
@@ -572,10 +597,19 @@ function handleBulkAddSubmit() {
   );
 
   state.clients = [...newRecords, ...state.clients];
+  if (state.hasLocalProxy) {
+    try {
+      state.clients = await upsertSharedClients(newRecords);
+      markLocalMigrationDone();
+    } catch (syncErr) {
+      console.warn("Bulk sync error:", syncErr);
+      showToast("Server sync me dikkat aayi — local copy save hai.", "warning");
+    }
+  }
   saveClients(state.clients);
   renderClientsDashboard();
   closeBulkAddModal();
-  showToast(`${newRecords.length} client Drives add ho gayi — sabke alag links ready hain!`, "success");
+  showToast(`${newRecords.length} client Drives add ho gayi — sabhi devices par sync ho gayi!`, "success");
 }
 
 async function copyAllClientLinks() {
@@ -611,6 +645,14 @@ async function importClientsBackup(file) {
         state.clients.push(item);
         existingIds.add(item.id);
         added++;
+      }
+    }
+    if (state.hasLocalProxy && added > 0) {
+      try {
+        state.clients = await upsertSharedClients(state.clients);
+        markLocalMigrationDone();
+      } catch (syncErr) {
+        console.warn("Import sync error:", syncErr);
       }
     }
     saveClients(state.clients);
@@ -1801,17 +1843,65 @@ function bindEvents() {
 
   updateStepIndicators();
 
-  // Detect zero-API-key local proxy before rendering banners or loading client Drive
-  detectLocalProxy().then((hasProxy) => {
+  async function refreshSharedClients(isInitial = false) {
+    if (!state.hasLocalProxy) return;
+    try {
+      let remoteClients;
+      if (isInitial && !isLocalMigrationDone() && state.clients.length > 0) {
+        // One-time merge: upload any pre-existing clients from this phone/PC
+        remoteClients = await syncLocalClientsToServer(state.clients);
+        markLocalMigrationDone();
+      } else {
+        remoteClients = await fetchSharedClients();
+        if (isInitial) markLocalMigrationDone();
+      }
+      const changed = JSON.stringify(remoteClients) !== JSON.stringify(state.clients);
+      state.clients = remoteClients;
+      saveClients(state.clients);
+      if (changed && !state.activeClientPortal) {
+        renderClientsDashboard();
+      }
+    } catch (err) {
+      console.warn("Shared client refresh failed:", err);
+    }
+  }
+
+  // Detect proxy / backend before rendering banners or loading client Drive
+  detectLocalProxy().then(async (hasProxy) => {
     state.hasLocalProxy = hasProxy;
     updateCredentialBanners();
 
-    const activePortal = parseActiveClientFromUrl(state.clients);
+    if (hasProxy) {
+      await refreshSharedClients(true);
+    }
+
+    let activePortal = parseActiveClientFromUrl(state.clients);
+    if (activePortal?.missing && hasProxy && activePortal.eventId) {
+      const remoteClient = await fetchSharedClientById(activePortal.eventId);
+      if (remoteClient) {
+        activePortal = { client: remoteClient, apiKey: "", isPreview: activePortal.isPreview };
+      }
+    }
+
     if (activePortal) {
       initClientPortalMode(activePortal);
     } else {
       renderClientsDashboard();
       switchMainView("studio");
+
+      if (hasProxy) {
+        const safeRefresh = () => {
+          if (state.activeView !== "studio") return;
+          if (!els.clientModal.classList.contains("hidden")) return;
+          if (!els.bulkAddModal.classList.contains("hidden")) return;
+          refreshSharedClients(false);
+        };
+        window.addEventListener("focus", safeRefresh);
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") safeRefresh();
+        });
+        setInterval(safeRefresh, 20000);
+      }
     }
   });
 }

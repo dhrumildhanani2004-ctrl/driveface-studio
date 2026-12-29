@@ -59,7 +59,7 @@ export function saveClients(clients) {
 
 export function createClientRecord({ name, folderUrl, dateNote = "", recursive = true }) {
   const folderId = extractFolderId(folderUrl);
-  if (!folderId) throw new Error("Valid Google Drive folder link ya ID enter karein.");
+  if (!folderId) throw new Error("Please enter a valid Google Drive folder link or ID.");
 
   const cleanName = (name || "").trim() || "Client Gallery";
   const slug = `${slugify(cleanName)}-${shortId()}`;
@@ -217,8 +217,8 @@ export function parseActiveClientFromUrl(localClients = []) {
 
 export function buildWhatsAppShareUrl(client, shareUrl) {
   const msg =
-    `Hi! *${client.name}* ki photos ready hain 📸\n\n` +
-    `Neeche diye link par click karke apni ek selfie upload karein — aapki saari photos automatically mil jayengi aur download ho jayengi:\n${shareUrl}`;
+    `Hi! Photos from *${client.name}* are ready 📸\n\n` +
+    `Open the link below and upload a selfie to automatically find and download your photos:\n${shareUrl}`;
   return `https://wa.me/?text=${encodeURIComponent(msg)}`;
 }
 

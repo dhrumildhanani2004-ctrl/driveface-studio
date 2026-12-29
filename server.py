@@ -254,7 +254,7 @@ class DriveFaceHandler(SimpleHTTPRequestHandler):
                         {
                             "error": (
                                 f"Drive folder access failed ({e.code}). "
-                                'Google Drive me folder sharing "Anyone with the link → Viewer" set karein.'
+                                'Set Google Drive folder sharing to "Anyone with the link → Viewer".'
                             )
                         },
                         e.code,

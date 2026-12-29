@@ -297,3 +297,25 @@ export async function deleteSharedClient(clientId) {
   const data = await res.json();
   return Array.isArray(data?.clients) ? data.clients : [];
 }
+
+export async function fetchAuthStatus() {
+  const res = await fetch("/api/auth/status", { cache: "no-store", credentials: "same-origin" });
+  if (!res.ok) return { authRequired: false, authenticated: true };
+  return res.json();
+}
+
+export async function loginAdmin(password) {
+  const res = await fetch("/api/auth/login", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error || "Incorrect password.");
+  return data;
+}
+
+export async function logoutAdmin() {
+  await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+}

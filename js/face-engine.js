@@ -18,7 +18,7 @@ function waitForFaceApi(timeoutMs = 15000) {
         resolve(window.faceapi);
       } else if (Date.now() - start > timeoutMs) {
         clearInterval(timer);
-        reject(new Error("AI library load nahi ho saki. Internet connection check karke page refresh karein."));
+        reject(new Error("AI library failed to load. Check your internet connection and refresh."));
       }
     }, 100);
   });
@@ -59,7 +59,7 @@ export async function loadModels(onProgress) {
 
     loadPromise = null;
     throw new Error(
-      `Face recognition models load nahi ho sake. (${lastError?.message || "Network error"})`
+      `Face recognition models failed to load. (${lastError?.message || "Network error"})`
     );
   })();
 

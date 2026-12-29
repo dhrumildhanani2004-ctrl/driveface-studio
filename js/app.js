@@ -5,15 +5,15 @@ import {
   saveSettings,
   getSensitivityLabel,
   formatBytes
-} from "./config.js?v=3";
-import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js?v=3";
+} from "./config.js?v=4";
+import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js?v=4";
 import {
   loadModels,
   blobToScaledCanvas,
   detectAllFacesWithDescriptors,
   cropFaceThumbnail,
   findBestFaceMatch
-} from "./face-engine.js?v=3";
+} from "./face-engine.js?v=4";
 import {
   extractFolderId,
   detectLocalProxy,
@@ -23,7 +23,7 @@ import {
   fetchDriveFullBlob,
   requestGoogleAccessToken,
   fetchGoogleUserEmail
-} from "./drive-client.js?v=3";
+} from "./drive-client.js?v=4";
 import {
   loadClients,
   saveClients,
@@ -40,7 +40,7 @@ import {
   upsertSharedClients,
   updateSharedClient,
   deleteSharedClient
-} from "./studio.js?v=3";
+} from "./studio.js?v=4";
 
 // ---------- Application State ----------
 const state = {
@@ -1866,12 +1866,25 @@ function bindEvents() {
     }
   }
 
+  const loaderStartedAt = performance.now();
+  const hideAppLoader = (minDisplayMs = 480) => {
+    const loader = document.getElementById("appLoader");
+    const elapsed = performance.now() - loaderStartedAt;
+    const delay = Math.max(0, minDisplayMs - elapsed);
+    setTimeout(() => {
+      document.body.classList.add("app-ready");
+      if (loader) loader.classList.add("is-hidden");
+    }, delay);
+  };
+
   // Detect proxy / backend before rendering banners or loading client Drive
   detectLocalProxy().then(async (hasProxy) => {
     state.hasLocalProxy = hasProxy;
     updateCredentialBanners();
 
     if (hasProxy) {
+      const loaderStatus = document.getElementById("loaderStatus");
+      if (loaderStatus) loaderStatus.textContent = "Syncing client galleries...";
       await refreshSharedClients(true);
     }
 
@@ -1884,10 +1897,18 @@ function bindEvents() {
     }
 
     if (activePortal) {
+      const loaderBrand = document.getElementById("loaderBrand");
+      const loaderStatus = document.getElementById("loaderStatus");
+      if (loaderBrand && activePortal.client?.name) {
+        loaderBrand.textContent = activePortal.client.name;
+      }
+      if (loaderStatus) loaderStatus.textContent = "Opening event gallery...";
       initClientPortalMode(activePortal);
+      hideAppLoader(520);
     } else {
       renderClientsDashboard();
       switchMainView("studio");
+      hideAppLoader(480);
 
       if (hasProxy) {
         const safeRefresh = () => {

@@ -5,15 +5,15 @@ import {
   saveSettings,
   getSensitivityLabel,
   formatBytes
-} from "./config.js?v=4";
-import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js?v=4";
+} from "./config.js?v=5";
+import { getCachedFaces, setCachedFaces, clearFaceCache } from "./cache.js?v=5";
 import {
   loadModels,
   blobToScaledCanvas,
   detectAllFacesWithDescriptors,
   cropFaceThumbnail,
   findBestFaceMatch
-} from "./face-engine.js?v=4";
+} from "./face-engine.js?v=5";
 import {
   extractFolderId,
   detectLocalProxy,
@@ -23,7 +23,7 @@ import {
   fetchDriveFullBlob,
   requestGoogleAccessToken,
   fetchGoogleUserEmail
-} from "./drive-client.js?v=4";
+} from "./drive-client.js?v=5";
 import {
   loadClients,
   saveClients,
@@ -40,7 +40,7 @@ import {
   upsertSharedClients,
   updateSharedClient,
   deleteSharedClient
-} from "./studio.js?v=4";
+} from "./studio.js?v=5";
 
 // ---------- Application State ----------
 const state = {
@@ -372,7 +372,7 @@ function renderClientsDashboard() {
     const card = document.createElement("article");
     card.className = "card client-card";
 
-    const initials = (client.name || "C")
+    const initials = (client.name || "G")
       .split(/\s+/)
       .slice(0, 2)
       .map((w) => w[0]?.toUpperCase() || "")
@@ -387,18 +387,11 @@ function renderClientsDashboard() {
       <div class="client-avatar" aria-hidden="true">${initials}</div>
       <div style="min-width:0">
         <h3 class="client-name"></h3>
-        <div class="client-meta-line">
-          <span class="client-chip">ID: ${client.folderId.slice(0, 8)}…</span>
-          ${client.recursive ? `<span class="client-chip">+ Subfolders</span>` : ""}
-        </div>
+        <div class="client-subtitle"></div>
       </div>
     `;
     titleBlock.querySelector(".client-name").textContent = client.name;
-    if (client.dateNote) {
-      const dateSpan = document.createElement("span");
-      dateSpan.textContent = client.dateNote;
-      titleBlock.querySelector(".client-meta-line").prepend(dateSpan);
-    }
+    titleBlock.querySelector(".client-subtitle").textContent = client.dateNote || "Private Event Gallery";
 
     const iconActions = document.createElement("div");
     iconActions.className = "client-icon-actions";
@@ -406,68 +399,57 @@ function renderClientsDashboard() {
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "icon-btn icon-only";
-    editBtn.title = "Edit client Drive";
+    editBtn.title = "Edit gallery";
     editBtn.setAttribute("aria-label", `Edit ${client.name}`);
-    editBtn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+    editBtn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
     editBtn.addEventListener("click", () => openClientModal(client));
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "icon-btn icon-only danger-hover";
-    delBtn.title = "Delete client Drive";
+    delBtn.title = "Delete gallery";
     delBtn.setAttribute("aria-label", `Delete ${client.name}`);
-    delBtn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+    delBtn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
     delBtn.addEventListener("click", () => deleteClient(client.id));
 
     iconActions.append(editBtn, delBtn);
     head.append(titleBlock, iconActions);
 
-    // Unique share link row
-    const linkRow = document.createElement("div");
-    linkRow.className = "client-link-row";
-    const linkInput = document.createElement("input");
-    linkInput.type = "text";
-    linkInput.readOnly = true;
-    linkInput.className = "client-link-input";
-    linkInput.value = shareUrl;
-    linkInput.setAttribute("aria-label", `Shareable link for ${client.name}`);
-    linkInput.addEventListener("focus", () => linkInput.select());
+    const actionsBar = document.createElement("div");
+    actionsBar.className = "client-actions-bar";
 
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.className = "btn btn-secondary btn-sm";
-    copyBtn.textContent = "Copy Link";
+    copyBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy Link</span>`;
     copyBtn.addEventListener("click", async () => {
+      const label = copyBtn.querySelector("span");
       try {
         await navigator.clipboard.writeText(shareUrl);
-        copyBtn.textContent = "Copied!";
-        showToast(`${client.name} ka unique link copy ho gaya!`, "success", 2400);
-        setTimeout(() => { copyBtn.textContent = "Copy Link"; }, 1800);
+        label.textContent = "Copied";
+        showToast(`${client.name} link copied`, "success", 2000);
+        setTimeout(() => { label.textContent = "Copy Link"; }, 1800);
       } catch {
-        linkInput.select();
-        showToast("Link select ho gaya — Ctrl+C dabao.", "warning");
+        showToast("Could not copy link", "warning");
       }
     });
-    linkRow.append(linkInput, copyBtn);
-
-    // Primary card actions
-    const actionsRow = document.createElement("div");
-    actionsRow.className = "client-card-actions";
 
     const waBtn = document.createElement("a");
     waBtn.href = buildWhatsAppShareUrl(client, shareUrl);
     waBtn.target = "_blank";
     waBtn.rel = "noopener noreferrer";
-    waBtn.className = "btn btn-whatsapp btn-sm";
-    waBtn.textContent = "Share on WhatsApp";
+    waBtn.className = "btn btn-whatsapp-soft btn-sm";
+    waBtn.textContent = "WhatsApp";
 
     const previewBtn = document.createElement("a");
     previewBtn.href = previewUrl;
-    previewBtn.className = "btn btn-ghost btn-sm";
-    previewBtn.textContent = "Preview Client View";
+    previewBtn.className = "btn btn-ghost btn-sm btn-preview-icon";
+    previewBtn.title = "Open client preview";
+    previewBtn.setAttribute("aria-label", `Preview ${client.name}`);
+    previewBtn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
 
-    actionsRow.append(waBtn, previewBtn);
-    card.append(head, linkRow, actionsRow);
+    actionsBar.append(copyBtn, waBtn, previewBtn);
+    card.append(head, actionsBar);
     els.clientsGrid.appendChild(card);
   });
 }
@@ -699,7 +681,7 @@ async function initClientPortalMode(portalInfo) {
   els.heroTitle.innerHTML = `<span class="gradient-text"></span>`;
   els.heroTitle.querySelector(".gradient-text").textContent = client.name;
   els.scannerHeroSubtitle.textContent =
-    "Apni ek selfie upload karo — is gallery se aapki saari photos automatically mil jayengi aur download ho jayengi.";
+    "Upload a selfie to find and download your photos from this gallery.";
   els.stepChip2Label.textContent = "Find My Photos";
 
   els.clientEventMeta.classList.remove("hidden");

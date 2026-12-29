@@ -11,20 +11,32 @@ let proxyCheckPromise = null;
  */
 export async function detectLocalProxy() {
   if (proxyCheckPromise) return proxyCheckPromise;
-  proxyCheckPromise = (async () => {
+  const checkOnce = async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 1500);
       const res = await fetch("/api/health", { signal: controller.signal, cache: "no-store" });
-      clearTimeout(timer);
       if (!res.ok) return false;
       const data = await res.json();
       return Boolean(data?.ok && data?.mode === "local-proxy");
-    } catch {
-      return false;
+    } finally {
+      clearTimeout(timer);
     }
+  };
+  const p = (async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const ok = await checkOnce();
+        if (ok) return true;
+      } catch {
+        // Retry once on transient mobile/Render latency
+      }
+    }
+    proxyCheckPromise = null;
+    return false;
   })();
-  return proxyCheckPromise;
+  proxyCheckPromise = p;
+  return p;
 }
 
 async function listDriveImagesViaProxy({ folderId, recursive = true, onProgress }) {

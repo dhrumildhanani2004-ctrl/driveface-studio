@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=6" />
+  <link rel="stylesheet" href="css/styles.css?v=8" />
   <script>
     try {
       var s = JSON.parse(localStorage.getItem("driveface_settings_v1") || "{}");
@@ -599,9 +599,9 @@
           <div class="sensitivity-block">
             <div class="sensitivity-header">
               <label for="sensitivitySlider" class="field-label" style="margin:0">Match Sensitivity</label>
-              <span class="sensitivity-tag" id="sensitivityLabel">Balanced (Recommended)</span>
+              <span class="sensitivity-tag" id="sensitivityLabel">Balanced (High Accuracy)</span>
             </div>
-            <input type="range" id="sensitivitySlider" min="0.38" max="0.62" step="0.02" value="0.50" class="range-slider" />
+            <input type="range" id="sensitivitySlider" min="0.30" max="0.50" step="0.02" value="0.42" class="range-slider" />
             <div class="sensitivity-scale" aria-hidden="true">
               <span>Strict (Exact)</span>
               <span>Balanced</span>
@@ -933,7 +933,7 @@
       <div class="settings-body">
         <div class="form-group">
           <label class="field-label" for="clientNameInput">Client / Event Name</label>
-          <input type="text" id="clientNameInput" class="text-input" placeholder="e.g. Rahul & Priya Wedding" autocomplete="off" />
+          <input type="text" id="clientNameInput" class="text-input" placeholder="e.g. Alex & Maya Wedding" autocomplete="off" />
         </div>
         <div class="form-group">
           <label class="field-label" for="clientFolderUrlInput">Google Drive Folder Link or ID</label>
@@ -941,7 +941,7 @@
         </div>
         <div class="form-group">
           <label class="field-label" for="clientDateInput">Event Date / Subtitle <span class="label-hint">(Optional)</span></label>
-          <input type="text" id="clientDateInput" class="text-input" placeholder="e.g. 28 Dec 2026 • Ahmedabad" autocomplete="off" />
+          <input type="text" id="clientDateInput" class="text-input" placeholder="e.g. 28 Dec 2026 • Grand Hall" autocomplete="off" />
         </div>
         <label class="checkbox-row">
           <input type="checkbox" id="clientRecursiveCheck" checked />
@@ -974,9 +974,9 @@
       <div class="settings-body">
         <div class="form-group">
           <label class="field-label" for="bulkClientsTextarea">Format: <code>Client Name | Drive Folder Link</code> <span class="label-hint">(or Drive links only)</span></label>
-          <textarea id="bulkClientsTextarea" class="text-area" rows="8" placeholder="Rahul & Priya Wedding | https://drive.google.com/drive/folders/1AbC...
-Patel Family Reception | https://drive.google.com/drive/folders/2DeF...
-Mehta Engagement | https://drive.google.com/drive/folders/3GhI..."></textarea>
+          <textarea id="bulkClientsTextarea" class="text-area" rows="8" placeholder="Alex & Maya Wedding | https://drive.google.com/drive/folders/1AbC...
+Summer Gala Reception | https://drive.google.com/drive/folders/2DeF...
+Smith Engagement | https://drive.google.com/drive/folders/3GhI..."></textarea>
         </div>
         <label class="checkbox-row">
           <input type="checkbox" id="bulkRecursiveCheck" checked />
@@ -999,6 +999,6 @@ Mehta Engagement | https://drive.google.com/drive/folders/3GhI..."></textarea>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script type="module" src="js/app.js?v=7"></script>
+  <script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>

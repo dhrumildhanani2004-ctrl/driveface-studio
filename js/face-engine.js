@@ -102,7 +102,7 @@ export async function blobToScaledCanvas(blob, maxDim = MAX_SCAN_DIMENSION) {
 /**
  * Detects all faces in a canvas and returns normalized bounding boxes + 128-d descriptors.
  */
-export async function detectAllFacesWithDescriptors(canvas, minConfidence = 0.45) {
+export async function detectAllFacesWithDescriptors(canvas, minConfidence = 0.58, minFacePx = 40) {
   const faceapi = await loadModels();
   const options = new faceapi.SsdMobilenetv1Options({ minConfidence });
   const detections = await faceapi
@@ -114,6 +114,7 @@ export async function detectAllFacesWithDescriptors(canvas, minConfidence = 0.45
   const h = canvas.height;
 
   return detections
+    .filter((d) => d.detection.box.width >= minFacePx && d.detection.box.height >= minFacePx)
     .map((d) => ({
       box: {
         x: Math.max(0, d.detection.box.x / w),
@@ -161,11 +162,11 @@ export function faceDistance(d1, d2) {
  * Converts Euclidean distance (typically 0.20..0.70 for matches) into an intuitive % score.
  */
 export function distanceToPercent(distance) {
-  // 0.0 -> 100%, 0.30 -> 94%, 0.45 -> 80%, 0.55 -> 62%, 0.65 -> 40%
-  if (distance <= 0.25) return Math.min(99, Math.round(100 - distance * 15));
-  if (distance <= 0.45) return Math.round(96 - (distance - 0.25) * 80);
-  if (distance <= 0.65) return Math.round(80 - (distance - 0.45) * 200);
-  return Math.max(5, Math.round(40 - (distance - 0.65) * 100));
+  // Honest calibration for ResNet-34 128-d face distance
+  if (distance <= 0.28) return Math.min(99, Math.round(100 - distance * 14));
+  if (distance <= 0.42) return Math.round(96 - (distance - 0.28) * 100);
+  if (distance <= 0.52) return Math.round(82 - (distance - 0.42) * 220);
+  return Math.max(5, Math.round(60 - (distance - 0.52) * 150));
 }
 
 /**
